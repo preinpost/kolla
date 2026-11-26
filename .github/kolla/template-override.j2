@@ -46,3 +46,23 @@ LABEL maintainer="{{ maintainer }}" \
 {% block openstack_base_footer %}
 RUN python3 -m pip --no-cache-dir install 'pip==24.0'
 {% endblock %}
+
+{#
+  3. pbr 7.0.1 -> 7.0.3 for the 2025.2 release only (openstack-base).
+
+  The stable/2025.2 upper-constraints.txt pins pbr===7.0.1. pbr 7.0.1's
+  _compat/commands.py still does `import pkg_resources` in its install/
+  bdist_wheel hooks, and the venv's setuptools no longer ships pkg_resources,
+  so every pbr-based sdist (blazar-nova, glance, horizon, ...) fails with:
+
+      ModuleNotFoundError: No module named 'pkg_resources'
+
+  pbr 7.0.3 (the version stable/2026.1 pins) removed that import. Rewriting the
+  pin in the shared constraints file applies to all services built on
+  openstack-base. Other releases are untouched by the openstack_release guard.
+#}
+{% block openstack_base_override_upper_constraints %}
+{% if openstack_release == '2025.2' %}
+    && {{ macros.upper_constraints_version_change('pbr', '7.0.1', '7.0.3') }} \
+{% endif %}
+{% endblock %}
