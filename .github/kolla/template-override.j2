@@ -59,10 +59,11 @@ RUN python3 -m pip --no-cache-dir install 'pip==24.0'
 
   pbr 7.0.3 (the version stable/2026.1 pins) removed that import. Rewriting the
   pin in the shared constraints file applies to all services built on
-  openstack-base. Other releases are untouched by the openstack_release guard.
+  openstack-base. The sed runs as its own RUN because the preceding venv RUN
+  ends the chain. Other releases are untouched by the openstack_release guard.
 #}
 {% block openstack_base_override_upper_constraints %}
 {% if openstack_release == '2025.2' %}
-    && {{ macros.upper_constraints_version_change('pbr', '7.0.1', '7.0.3') }} \
+RUN sed -e "s/^pbr===7.0.1/pbr==7.0.3/g" -i /requirements/upper-constraints.txt
 {% endif %}
 {% endblock %}
