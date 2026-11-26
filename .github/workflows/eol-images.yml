@@ -20,6 +20,11 @@ on:
         type: string
         required: true
         default: zed
+      kolla_repo:
+        description: GitHub repository (owner/name) to check the kolla source out of
+        type: string
+        required: true
+        default: preinpost/kolla
       kolla_ref:
         description: kolla git ref to build images from
         type: string
@@ -40,6 +45,14 @@ on:
         type: string
         required: true
         default: zed-rocky-9
+      arch:
+        description: Build architecture. arm64 runs the build on ubuntu-24.04-arm; image_tag must carry the -aarch64 suffix yourself
+        type: choice
+        options:
+          - amd64
+          - arm64
+        required: true
+        default: amd64
       groups:
         description: 'Groups to build: "all", or a comma separated subset of the keys in .github/kolla/groups.json'
         type: string
@@ -67,7 +80,7 @@ on:
         default: true
 
 concurrency:
-  group: eol-images-${{ inputs.image_tag }}
+  group: eol-images-${{ inputs.image_tag }}-${{ inputs.arch }}
   cancel-in-progress: false
 
 permissions:
@@ -168,7 +181,9 @@ jobs:
     uses: ./.github/workflows/eol-images-build.yml
     with:
       release: ${{ inputs.release }}
+      kolla_repo: ${{ inputs.kolla_repo }}
       kolla_ref: ${{ inputs.kolla_ref }}
+      arch: ${{ inputs.arch }}
       base_distro: ${{ inputs.base_distro }}
       base_distro_version: ${{ inputs.base_distro_version }}
       image_tag: ${{ inputs.image_tag }}
@@ -193,7 +208,9 @@ jobs:
     uses: ./.github/workflows/eol-images-build.yml
     with:
       release: ${{ inputs.release }}
+      kolla_repo: ${{ inputs.kolla_repo }}
       kolla_ref: ${{ inputs.kolla_ref }}
+      arch: ${{ inputs.arch }}
       base_distro: ${{ inputs.base_distro }}
       base_distro_version: ${{ inputs.base_distro_version }}
       image_tag: ${{ inputs.image_tag }}

@@ -12,10 +12,18 @@ on:
         description: OpenStack release passed to kolla-build --openstack-release
         type: string
         required: true
+      kolla_repo:
+        description: GitHub repository (owner/name) to check the kolla source out of
+        type: string
+        default: preinpost/kolla
       kolla_ref:
         description: kolla git ref (tag/branch/SHA) to build images from
         type: string
         required: true
+      arch:
+        description: amd64 (ubuntu-latest) or arm64 (ubuntu-24.04-arm)
+        type: string
+        default: amd64
       base_distro:
         description: kolla-build --base
         type: string
@@ -68,7 +76,7 @@ permissions:
 jobs:
   build:
     name: build ${{ inputs.group }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     timeout-minutes: 350
     steps:
       - name: Checkout workflow assets
@@ -102,7 +110,7 @@ jobs:
       - name: Checkout kolla source
         uses: actions/checkout@v4
         with:
-          repository: preinpost/kolla
+          repository: ${{ inputs.kolla_repo }}
           ref: ${{ inputs.kolla_ref }}
           path: kolla-src
           fetch-depth: 0
@@ -228,7 +236,9 @@ jobs:
           {
             echo "### Group \`${{ inputs.group }}\`"
             echo
+            echo "- kolla repo: \`${{ inputs.kolla_repo }}\`"
             echo "- kolla ref: \`${{ inputs.kolla_ref }}\`"
+            echo "- arch: \`${{ inputs.arch }}\`"
             echo "- release: \`${{ inputs.release }}\`"
             echo "- base: \`${{ inputs.base_distro }}-${{ inputs.base_distro_version }}\`"
             echo "- tag: \`${{ inputs.image_tag }}\`"
