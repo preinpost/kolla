@@ -44,7 +44,9 @@ LABEL maintainer="{{ maintainer }}" \
   upstream install keeps the rest of the template untouched.
 #}
 {% block openstack_base_footer %}
+{% if openstack_release != '2025.2' %}
 RUN python3 -m pip --no-cache-dir install 'pip==24.0'
+{% endif %}
 {% endblock %}
 
 {#
@@ -67,3 +69,13 @@ RUN python3 -m pip --no-cache-dir install 'pip==24.0'
 RUN sed -e "s/^pbr===7.0.1/pbr==7.0.3/g" -i /requirements/upper-constraints.txt
 {% endif %}
 {% endblock %}
+
+{#
+  4. Keep pip current for the 2025.2 release.
+
+  The pip 24.0 pin above predates the PIP_BUILD_CONSTRAINT option. stable/2025.2
+  horizon/Dockerfile.j2 relies on PIP_BUILD_CONSTRAINT=setuptools<82 (bug 2141293)
+  to build the legacy setup.py XStatic-* sdists, but pip 24.0 ignores that
+  option, so the isolated build gets setuptools 84 (no pkg_resources) and fails
+  with "No module named 'pkg_resources'". For 2025.2 the pin is therefore skipped.
+#}
